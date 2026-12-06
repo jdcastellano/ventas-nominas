@@ -59,6 +59,7 @@ h2{font-weight:800;font-size:21px;line-height:1.2;margin:0 0 4px}
 .kg.perf{grid-template-columns:repeat(3,minmax(0,1fr));border-top:6px solid var(--ink)}
 .kh{grid-column:1/-1;margin:0;padding:8px 16px 6px;background:var(--card);font:800 12px var(--fontb);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
 .kg.perf .kpi{background:color-mix(in srgb,var(--card) 82%,var(--rule))}
+.ksplit{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ksplit>div+div{border-left:1px solid var(--rule);padding-left:12px}.ksplit b{font-size:clamp(22px,2.6vw,28px)}
 .kpi{background:var(--card);padding:14px 16px}
 .kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
 .kpi span{font-size:13px;color:var(--ink2)}
@@ -87,8 +88,7 @@ th{font-weight:600;color:var(--ink2);font-size:13px;position:sticky;top:0;backgr
  h2{font-size:19px}
  .ctrl button,.ctrl select{padding:0 13px;font-size:14px}
  .kpi{padding:12px}
- .kg.perf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .kg.perf .kh+.kpi{grid-column:1/-1}
+ .kg.perf{grid-template-columns:minmax(0,1fr)}
  .kh{padding:8px 12px 6px}
  .kpi b{font-size:clamp(20px,6.4vw,26px)}
  .fig{min-height:260px}.fig.sm{min-height:200px}
@@ -298,9 +298,11 @@ function kpis(R){
     ['Retención IRPF',eur(irpf),`${dev?nf(irpf/dev*100)+' % del devengado · ':''}media ${eur(N.length?irpf/N.length:null)}`],
     ['Retención Seg. Social',eur(ss),`${dev?nf(ss/dev*100)+' % del devengado · ':''}media ${eur(N.length?ss/N.length:null)}`]];
   const per=[['Ventas en el periodo',nf(tv),`${nf(trp)} RP · ${withV.length} meses`],
-    ['Media de RPs al mes',nf(withV.length?trp/withV.length:null,1),`Media de ventas totales: ${nf(withV.length?tv/withV.length:null,1)}`+(last?` · último mes (${lab(last.k)}): ${nf(last.v)} <i style="color:var(${last.var>=0?'--pos':'--neg'})">${pct(last.var)}<\/i>`:'')],
+    'SPLIT',
     ['Comisión por venta',tv&&com?eur(com/tv):'–','comisiones ÷ ventas del periodo']];
-  const t=k=>k.map(([a,b,c])=>`<div class="kpi"><span>${a}<\/span><b>${b}<\/b><span>${c}<\/span><\/div>`).join('');
+  const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
+  const split=`<div class="kpi ksplit"><div><span>VPP RP<\/span><b>${fte?nf(jrp/fte,1):'–'}<\/b><span>${fte?'RP ÷ FTE · desde 2026':'solo desde 2026'}<\/span><\/div><div><span>Media de RPs al mes<\/span><b>${C.length?nf(crp/C.length,1):'–'}<\/b><span>${C.length?C.length+' meses · hasta 2025':'solo hasta 2025'}<\/span><\/div><\/div>`;
+  const t=k=>k.map(x=>x==='SPLIT'?split:`<div class="kpi"><span>${x[0]}<\/span><b>${x[1]}<\/b><span>${x[2]}<\/span><\/div>`).join('');
   $('#kpis').innerHTML=`<div class="kg money">${t(mon)}<\/div><div class="kg perf"><p class="kh">KPIs de ventas<\/p>${t(per)}<\/div>`;
 }
 function render(){
