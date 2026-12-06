@@ -53,9 +53,13 @@ h2{font-weight:800;font-size:21px;line-height:1.2;margin:0 0 4px}
 .upd button{font:700 15px var(--fontb);min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--s1);color:#fff;cursor:pointer}
 .upd button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .upd [data-st=sin_novedades]{color:var(--ink)}.upd [data-st=nuevo]{color:var(--pos);font-weight:600}.upd [data-st=error]{color:var(--neg);font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;margin:18px 0 0;background:var(--rule);border:2px solid var(--rule);border-radius:10px;overflow:hidden}
+.appico{width:1.05em;height:1.05em;border-radius:22%;vertical-align:-.14em;margin-right:.32em;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.kpis{margin:18px 0 0;background:var(--rule);border:2px solid var(--rule);border-radius:10px;overflow:hidden}
+.kg{display:grid;gap:2px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.kg.perf{grid-template-columns:repeat(3,minmax(0,1fr));border-top:6px solid var(--ink)}
+.kh{grid-column:1/-1;margin:0;padding:8px 16px 6px;background:var(--card);font:800 12px var(--fontb);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.kg.perf .kpi{background:color-mix(in srgb,var(--card) 82%,var(--rule))}
 .kpi{background:var(--card);padding:14px 16px}
-@media(min-width:601px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpi:first-child{grid-row:span 2;display:flex;flex-direction:column;justify-content:center}.kpi:first-child b{font-size:clamp(34px,5vw,52px)}}
 .kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
 .kpi span{font-size:13px;color:var(--ink2)}
 .kpi i{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
@@ -82,9 +86,10 @@ th{font-weight:600;color:var(--ink2);font-size:13px;position:sticky;top:0;backgr
  .card{padding:14px 12px 8px;margin-top:14px}
  h2{font-size:19px}
  .ctrl button,.ctrl select{padding:0 13px;font-size:14px}
- .kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .kpi{padding:12px}
- .kpi:first-child,.kpi:nth-child(2),.kpi:nth-child(7){grid-column:1/-1}
+ .kg.perf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .kg.perf .kh+.kpi{grid-column:1/-1}
+ .kh{padding:8px 12px 6px}
  .kpi b{font-size:clamp(20px,6.4vw,26px)}
  .fig{min-height:260px}.fig.sm{min-height:200px}
  .tip{white-space:normal;max-width:240px}
@@ -119,7 +124,7 @@ body.locked header,body.locked main{display:none}
 <body class="locked">
 <div id="gate"><div class="box" id="gatebox"></div></div>
 <header class="band">
-  <h1 id="title">Ventas y nóminas, mes a mes</h1>
+  <h1 id="title"><img class="appico" src="data:image/png;base64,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" alt="" width="48" height="48">Ventas y nóminas, mes a mes</h1>
   <p class="sub" id="lede">Cargando datos…</p>
   <div class="ctrl" role="group" aria-label="Periodo">
     <button id="p-all" aria-pressed="true">Todo</button>
@@ -201,14 +206,17 @@ function showTip(fig,html,x,y){const t=tipBox(fig);t.innerHTML=html;t.style.opac
 function hideTip(fig){const t=fig.querySelector('.tip');if(t)t.style.opacity=0}
 function nice(max){if(max<=0)return 1;const p=10**Math.floor(Math.log10(max));const f=max/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
 function axisY(min,max,H,pt,pb){const st=nice((max-min)/4);const ticks=[];for(let t=Math.ceil(min/st)*st;t<=max+1e-9;t+=st)ticks.push(+t.toFixed(6));return ticks}
-function frame(fig,R,yMin,yMax,fmt){
+function frame(fig,R,yMin,yMax,fmt,ini){
   let s=fig.querySelector('svg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');fig.prepend(s)}
-  const W=fig.clientWidth,H=fig.clientHeight,pl=W<520?40:56,pr=8,pt=12,pb=26;
+  const W=fig.clientWidth,H=fig.clientHeight,pl=W<520?40:56,pr=8,pt=12;ini=ini&&R.length<=13;const pb=ini?42:26;
   const x=i=>pl+(i+.5)*(W-pl-pr)/Math.max(1,R.length),bw=Math.max(2,(W-pl-pr)/Math.max(1,R.length)-3);
   const y=v=>pt+(1-(v-yMin)/(yMax-yMin||1))*(H-pt-pb);
   let g='';axisY(yMin,yMax).forEach(t=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--rule')}" ${t===0?'stroke-width="1.5" stroke="'+css('--ink2')+'"':''}/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${esc(fmt(t))}<\/text>`});
   const every=Math.ceil(R.length/(W<520?5:12));
-  R.forEach((r,i)=>{if(i%every===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(lab(r.k))}<\/text>`});
+  if(ini){R.forEach((r,i)=>{g+=`<text x="${x(i)}" y="${H-pb+16}" text-anchor="middle" style="font-weight:700;fill:var(--ink)">${MES[+r.k.slice(5,7)-1][0].toUpperCase()}<\/text>`});
+    const ys=[];R.forEach((r,i)=>{const y=r.k.slice(0,4);if(!ys.length||ys[ys.length-1].y!==y)ys.push({y,a:i,b:i});else ys[ys.length-1].b=i});
+    ys.forEach(o=>{g+=`<text x="${(x(o.a)+x(o.b))/2}" y="${H-6}" text-anchor="middle">${o.y}<\/text>`})}
+  else R.forEach((r,i)=>{if(i%every===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${esc(lab(r.k))}<\/text>`});
   return {s,W,H,x,y,bw,g,pl,pr,pt,pb};
 }
 function hover(fig,f,R,html){
@@ -223,7 +231,7 @@ function pathOf(seg,mode){if(mode==='step'){let d='M'+seg[0][0]+','+seg[0][1];fo
 function lineOf(pts,c,w,mode,extra=''){return segs(pts).map(sg=>`<path d="${pathOf(sg,mode)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`).join('')}
 function areaOf(pts,y0,id,c,mode){return segs(pts).map(sg=>`<path d="${pathOf(sg,mode)}L${sg[sg.length-1][0]},${y0}L${sg[0][0]},${y0}Z" fill="url(#${id})"/>`).join('')+`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity=".03"/><\/linearGradient><\/defs>`}
 function drawVentas(R){
-  const fig=$('#f-ventas');const max=Math.max(1,...R.map(r=>r.v||0));const mn=Math.min(0,...R.map(r=>Math.min(r.v??0,r.rp??0)));const f=frame(fig,R,mn<0?-Math.max(1,Math.ceil(-mn)):0,nice(max)*Math.ceil(max/nice(max)),v=>nf(v));
+  const fig=$('#f-ventas');const max=Math.max(1,...R.map(r=>r.v||0));const mn=Math.min(0,...R.map(r=>Math.min(r.v??0,r.rp??0)));const f=frame(fig,R,mn<0?-Math.max(1,Math.ceil(-mn)):0,nice(max)*Math.ceil(max/nice(max)),v=>nf(v),true);
   const st=ST(),c1=css('--s1'),ink=css('--ink');let m='';
   const vp=R.map((r,i)=>r.v==null?null:[f.x(i),f.y(r.v)]),rp=R.map((r,i)=>r.rp==null?null:[f.x(i),f.y(r.rp)]);
   if(st==='panel'){m+=areaOf(vp,f.y(0),'gv',c1,'')+lineOf(vp,c1,2,'')+lineOf(rp,ink,1.5,'','stroke-dasharray="4 3"');
@@ -285,14 +293,15 @@ function kpis(R){
   const withV=R.filter(r=>r.v!=null&&!r.prov);const tv=withV.reduce((s,r)=>s+r.v,0);const trp=withV.reduce((s,r)=>s+(r.rp||0),0);
   const N=R.filter(r=>r.n);const liq=N.reduce((s,r)=>s+r.n.liq,0),com=N.reduce((s,r)=>s+r.n.com,0),dev=N.reduce((s,r)=>s+r.n.dev,0),irpf=N.reduce((s,r)=>s+r.n.irpf,0),ss=N.reduce((s,r)=>s+r.n.ss,0);
   const last=withV[withV.length-1];
-  const k=[['Ventas en el periodo',nf(tv),`${nf(trp)} RP · ${withV.length} meses`],
-    ['Media de ventas al mes',nf(withV.length?tv/withV.length:null,1),last?`Último mes cerrado (${lab(last.k)}): ${nf(last.v)} <i style="color:var(${last.var>=0?'--pos':'--neg'})">${pct(last.var)}<\/i>`:''],
-    ['Total devengado',eur(dev),`${N.length} meses · media ${eur(N.length?dev/N.length:null)}`],
+  const mon=[['Total devengado',eur(dev),`${N.length} meses · media ${eur(N.length?dev/N.length:null)}`],
     ['Comisiones',eur(com),`${dev?nf(com/dev*100)+' % del devengado':''}`],
     ['Retención IRPF',eur(irpf),`${dev?nf(irpf/dev*100)+' % del devengado · ':''}media ${eur(N.length?irpf/N.length:null)}`],
-    ['Retención Seg. Social',eur(ss),`${dev?nf(ss/dev*100)+' % del devengado · ':''}media ${eur(N.length?ss/N.length:null)}`],
+    ['Retención Seg. Social',eur(ss),`${dev?nf(ss/dev*100)+' % del devengado · ':''}media ${eur(N.length?ss/N.length:null)}`]];
+  const per=[['Ventas en el periodo',nf(tv),`${nf(trp)} RP · ${withV.length} meses`],
+    ['Media de RPs al mes',nf(withV.length?trp/withV.length:null,1),`Media de ventas totales: ${nf(withV.length?tv/withV.length:null,1)}`+(last?` · último mes (${lab(last.k)}): ${nf(last.v)} <i style="color:var(${last.var>=0?'--pos':'--neg'})">${pct(last.var)}<\/i>`:'')],
     ['Comisión por venta',tv&&com?eur(com/tv):'–','comisiones ÷ ventas del periodo']];
-  $('#kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><span>${a}<\/span><b>${b}<\/b><span>${c}<\/span><\/div>`).join('');
+  const t=k=>k.map(([a,b,c])=>`<div class="kpi"><span>${a}<\/span><b>${b}<\/b><span>${c}<\/span><\/div>`).join('');
+  $('#kpis').innerHTML=`<div class="kg money">${t(mon)}<\/div><div class="kg perf"><p class="kh">KPIs de ventas<\/p>${t(per)}<\/div>`;
 }
 function render(){
   const all=rows();const R=filt(all);
