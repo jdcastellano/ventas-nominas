@@ -377,9 +377,25 @@ function showSetup(msg){view(`<h1>Ventas y nóminas</h1><p>Primera vez en este d
       localStorage.setItem(LS,JSON.stringify({salt:b64(salt),iv:b64(iv),ct:b64(ct),kid}));SESSION=null;showLogin('Dispositivo registrado. Tus datos estarán listos en menos de una hora; entra entonces con tu usuario y contraseña.')}
     catch(x){e.textContent=String(x.message).startsWith('GitHub')?'GitHub no aceptó el permiso. Revisa el token y que tenga Issues: Read and write.':'No se pudo configurar: '+x.message}}}
 const v=id=>document.getElementById(id).value;
+function showChange(msg){view(`<h1>Cambiar contraseña</h1><p>Solo cambia en este dispositivo. Tus datos y tu llave siguen igual.</p><form id="f">
+<label for="u">Usuario actual</label><input id="u" autocomplete="username" required>
+<label for="p">Contraseña actual</label><input id="p" type="password" autocomplete="current-password" required>
+<label for="nu">Usuario nuevo (déjalo vacío para no cambiarlo)</label><input id="nu" autocomplete="off">
+<label for="np">Contraseña nueva</label><input id="np" type="password" autocomplete="new-password" minlength="8" required>
+<label for="np2">Repite la contraseña nueva</label><input id="np2" type="password" autocomplete="new-password" required>
+<div class="err" id="e">${msg?escH(msg):''}</div><button>Guardar</button></form><button class="lnk" id="back">Volver</button>`);
+  document.getElementById('back').onclick=()=>showLogin();
+  document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const e=document.getElementById('e');
+    if(v('np')!==v('np2'))return e.textContent='Las contraseñas nuevas no coinciden.';e.textContent='Guardando…';const V=vault();let pt;
+    try{const k=await pwKey(v('u'),v('p'),ub64(V.salt));pt=await S.decrypt({name:'AES-GCM',iv:ub64(V.iv)},k,ub64(V.ct))}catch(x){return e.textContent='Usuario o contraseña actuales incorrectos.'}
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k2=await pwKey(v('nu').trim()||v('u'),v('np'),salt);
+    const ct=await S.encrypt({name:'AES-GCM',iv},k2,pt);localStorage.setItem(LS,JSON.stringify({salt:b64(salt),iv:b64(iv),ct:b64(ct),kid:V.kid}));
+    showLogin('Contraseña cambiada. Entra con la nueva.')}}
 function showLogin(msg){view(`<h1>Ventas y nóminas</h1><p>Entra con tu usuario y contraseña.</p><form id="f"><label for="u">Usuario</label><input id="u" autocomplete="username" required>
 <label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password" required><div class="err" id="e">${msg?escH(msg):''}</div><button>Entrar</button></form>
+<button class="lnk" id="chg">Cambiar usuario o contraseña</button>
 <button class="lnk" id="reset">Configurar de nuevo este dispositivo</button>`);
+  document.getElementById('chg').onclick=()=>showChange();
   document.getElementById('reset').onclick=()=>{if(document.getElementById('reset').dataset.ok){localStorage.removeItem(LS);showSetup()}else{document.getElementById('reset').dataset.ok=1;document.getElementById('reset').textContent='Pulsa otra vez para borrar la llave de este dispositivo'}};
   document.getElementById('f').onsubmit=async ev=>{ev.preventDefault();const e=document.getElementById('e');e.textContent='Abriendo…';const V=vault();
     try{const k=await pwKey(v('u'),v('p'),ub64(V.salt));const pt=await S.decrypt({name:'AES-GCM',iv:ub64(V.iv)},k,ub64(V.ct));const o=JSON.parse(dec.decode(pt));
