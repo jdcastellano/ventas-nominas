@@ -59,7 +59,7 @@ h2{font-weight:800;font-size:21px;line-height:1.2;margin:0 0 4px}
 .kg.perf{grid-template-columns:repeat(3,minmax(0,1fr));border-top:6px solid var(--vt);background:color-mix(in srgb,var(--vt) 30%,var(--card))}
 .kh{grid-column:1/-1;margin:0;padding:8px 16px 6px;background:var(--vt);color:#fff!important;font:800 12px var(--fontb);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
 .kg.perf .kpi{background:color-mix(in srgb,var(--vt) 11%,var(--card))}.kg.perf .ksplit>div+div{border-left-color:color-mix(in srgb,var(--vt) 30%,var(--card))}
-.ksplit{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ksplit>div+div{border-left:1px solid var(--rule);padding-left:12px}.ksplit b{font-size:clamp(22px,2.6vw,28px)}
+.ksplit{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ksplit>div+div{border-left:1px solid var(--rule);padding-left:12px}.ksplit b{font-size:clamp(22px,2.6vw,28px)}.kdev{grid-template-columns:3fr 2fr}.kdev>div:first-child b{font-size:clamp(24px,3vw,32px)}.kdev>div+div b{font-size:clamp(17px,2vw,21px)}
 .kpi{background:var(--card);padding:14px 16px}
 .kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
 .kpi span{font-size:13px;color:var(--ink2)}
@@ -89,6 +89,7 @@ th{font-weight:600;color:var(--ink2);font-size:13px;position:sticky;top:0;backgr
  .ctrl button,.ctrl select{padding:0 13px;font-size:14px}
  .kpi{padding:12px}
  .kg.perf{grid-template-columns:minmax(0,1fr)}
+ .kdev,.kdev+.kpi{grid-column:1/-1}
  .kh{padding:8px 12px 6px}
  .kpi b{font-size:clamp(20px,6.4vw,26px)}
  .fig{min-height:260px}.fig.sm{min-height:200px}
@@ -131,6 +132,7 @@ body.locked header,body.locked main{display:none}
     <select id="p-year" aria-label="Año concreto"><option value="">Año…</option></select>
     <button id="p-12" aria-pressed="false">Últimos 12 meses</button>
     <button id="p-6" aria-pressed="false">Últimos 6 meses</button>
+    <button id="p-3" aria-pressed="false">Últimos 3 meses</button>
   </div>
   <div class="upd"><button id="upd-btn" type="button">Actualizar datos</button><span id="upd-st" aria-live="polite">Se actualiza sola el día 5 de cada mes.</span></div>
   <div class="kpis" id="kpis"></div>
@@ -291,9 +293,9 @@ function table(R){
 }
 function kpis(R){
   const withV=R.filter(r=>r.v!=null&&!r.prov);const tv=withV.reduce((s,r)=>s+r.v,0);const trp=withV.reduce((s,r)=>s+(r.rp||0),0);
-  const N=R.filter(r=>r.n);const liq=N.reduce((s,r)=>s+r.n.liq,0),com=N.reduce((s,r)=>s+r.n.com,0),dev=N.reduce((s,r)=>s+r.n.dev,0),irpf=N.reduce((s,r)=>s+r.n.irpf,0),ss=N.reduce((s,r)=>s+r.n.ss,0);
+  const N=R.filter(r=>r.n);const ded=N.reduce((s,r)=>s+(r.n.ded||0),0),liq=N.reduce((s,r)=>s+r.n.liq,0),com=N.reduce((s,r)=>s+r.n.com,0),dev=N.reduce((s,r)=>s+r.n.dev,0),irpf=N.reduce((s,r)=>s+r.n.irpf,0),ss=N.reduce((s,r)=>s+r.n.ss,0);
   const last=withV[withV.length-1];
-  const mon=[['Total devengado',eur(dev),`${N.length} meses · media ${eur(N.length?dev/N.length:null)}`],
+  const mon=['DEV',
     ['Comisiones',eur(com),`${dev?nf(com/dev*100)+' % del devengado':''}`],
     ['Retención IRPF',eur(irpf),`${dev?nf(irpf/dev*100)+' % del devengado · ':''}media ${eur(N.length?irpf/N.length:null)}`],
     ['Retención Seg. Social',eur(ss),`${dev?nf(ss/dev*100)+' % del devengado · ':''}media ${eur(N.length?ss/N.length:null)}`]];
@@ -302,7 +304,8 @@ function kpis(R){
     ['Comisión por venta',tv&&com?eur(com/tv):'–','comisiones ÷ ventas del periodo']];
   const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
   const split=`<div class="kpi ksplit"><div><span>VPP RP<\/span><b>${fte?nf(jrp/fte,1):'–'}<\/b><span>${fte?'RP ÷ FTE · desde 2026':'solo desde 2026'}<\/span><\/div><div><span>Media de RPs al mes<\/span><b>${C.length?nf(crp/C.length,1):'–'}<\/b><span>${C.length?C.length+' meses · hasta 2025':'solo hasta 2025'}<\/span><\/div><\/div>`;
-  const t=k=>k.map(x=>x==='SPLIT'?split:`<div class="kpi"><span>${x[0]}<\/span><b>${x[1]}<\/b><span>${x[2]}<\/span><\/div>`).join('');
+  const devT=`<div class="kpi ksplit kdev"><div><span>Total devengado<\/span><b>${eur(dev)}<\/b><span>${N.length} meses · media ${eur(N.length?dev/N.length:null)}<\/span><\/div><div><span>Devengado neto<\/span><b>${eur(dev-ded)}<\/b><span>${dev?nf((dev-ded)/dev*100)+' % del devengado':'devengado − retenciones y deducciones'}<\/span><\/div><\/div>`;
+  const t=k=>k.map(x=>x==='DEV'?devT:x==='SPLIT'?split:`<div class="kpi"><span>${x[0]}<\/span><b>${x[1]}<\/b><span>${x[2]}<\/span><\/div>`).join('');
   $('#kpis').innerHTML=`<div class="kg money">${t(mon)}<\/div><div class="kg perf"><p class="kh">KPIs de ventas<\/p>${t(per)}<\/div>`;
 }
 function render(){
@@ -310,7 +313,7 @@ function render(){
   const ys=[...new Set(all.map(r=>r.k.slice(0,4)))].sort().reverse();const sel=$('#p-year');const cur=sel.value;
   sel.innerHTML='<option value="">Año…<\/option>'+ys.map(y=>`<option value="${y}">${y}<\/option>`).join('');sel.value=period.t==='year'?period.y:cur&&period.t==='year'?cur:'';
   sel.classList.toggle('on',period.t==='year');
-  $('#p-all').setAttribute('aria-pressed',period.t==='all');$('#p-12').setAttribute('aria-pressed',period.t==='n'&&period.n===12);$('#p-6').setAttribute('aria-pressed',period.t==='n'&&period.n===6);
+  $('#p-all').setAttribute('aria-pressed',period.t==='all');$('#p-12').setAttribute('aria-pressed',period.t==='n'&&period.n===12);$('#p-6').setAttribute('aria-pressed',period.t==='n'&&period.n===6);$('#p-3').setAttribute('aria-pressed',period.t==='n'&&period.n===3);
   document.querySelectorAll('[data-lag]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lag===lag));
   if(!all.length){$('#lede').textContent='Todavía no hay datos cargados.';return}
   const V=R.filter(r=>r.v!=null&&!r.prov);const best=V.reduce((a,r)=>!a||r.v>a.v?r:a,null);
@@ -323,6 +326,7 @@ function render(){
 $('#p-all').onclick=()=>{period={t:'all'};render()};
 $('#p-12').onclick=()=>{period={t:'n',n:12};render()};
 $('#p-6').onclick=()=>{period={t:'n',n:6};render()};
+$('#p-3').onclick=()=>{period={t:'n',n:3};render()};
 $('#p-year').onchange=e=>{period=e.target.value?{t:'year',y:e.target.value}:{t:'all'};render()};
 document.querySelectorAll('[data-lag]').forEach(b=>b.onclick=()=>{lag=+b.dataset.lag;render()});
 const ro=new ResizeObserver(()=>{if(ventas.length||nominas.length)render()});ro.observe($('#f-ventas'));
