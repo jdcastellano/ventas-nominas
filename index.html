@@ -321,7 +321,7 @@ function kpis(R){
   const N=R.filter(r=>r.n);const ded=N.reduce((s,r)=>s+(r.n.ded||0),0),liq=N.reduce((s,r)=>s+r.n.liq,0),com=N.reduce((s,r)=>s+r.n.com,0),dev=N.reduce((s,r)=>s+r.n.dev,0),irpf=N.reduce((s,r)=>s+r.n.irpf,0),ss=N.reduce((s,r)=>s+r.n.ss,0);
   const last=withV[withV.length-1];
   const mon=['DEV',
-    ['Comisiones',eur(com),`${dev?nf(com/dev*100)+' % del devengado':''}`],
+    ['Comisiones',eur(com),`${N.length} mes${N.length===1?'':'es'} · media ${eur(N.length?com/N.length:null)}`],
     ['Retención IRPF',eur(irpf),`${dev?nf(irpf/dev*100)+' % del devengado · ':''}media ${eur(N.length?irpf/N.length:null)}`],
     ['Retención Seg. Social',eur(ss),`${dev?nf(ss/dev*100)+' % del devengado · ':''}media ${eur(N.length?ss/N.length:null)}`]];
   const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const JB=J.filter(r=>r.v0.budget),bud=JB.reduce((s,r)=>s+r.v0.budget,0),jv=JB.reduce((s,r)=>s+r.v,0);const CC=C.filter(r=>r.v0.conversion!=null),CP=C.filter(r=>r.v0.productividad!=null);const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
