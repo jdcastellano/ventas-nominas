@@ -137,6 +137,8 @@ body.locked header,body.locked main{display:none}
     <button id="p-12" aria-pressed="false">Últimos 12 meses</button>
     <button id="p-6" aria-pressed="false">Últimos 6 meses</button>
     <button id="p-3" aria-pressed="false">Últimos 3 meses</button>
+    <button id="p-prev" aria-pressed="false">Mes anterior</button>
+    <button id="p-cur" aria-pressed="false">Mes en curso</button>
   </div>
   <div class="upd"><button id="upd-btn" type="button">Actualizar datos</button><span id="upd-st" aria-live="polite">Se actualiza sola el día 5 de cada mes.</span></div>
   <div class="tabs" role="tablist" aria-label="Página">
@@ -215,7 +217,9 @@ function rows(){
   const nm={};nominas.forEach(n=>{const r=nm[n.mes]=nm[n.mes]||{dev:0,ded:0,com:0,sb:null,liq:0,irpf:0,ss:0,n:0};r.dev+=n.devengado||0;r.irpf+=n.ret_irpf||0;r.ss+=n.ret_ss||0;r.ded+=n.deducir||0;r.com+=n.comision||0;r.liq+=n.liquido||0;if(n.tipo==='normal'&&n.salario_base!=null)r.sb=n.salario_base;r.n++});
   return ms.map((k,i)=>{const v=vm[k]||{},p=vm[ms[i-1]]||{};const n=nm[k];return {k,v:v.ventas??null,rp:v.ventas_rp??null,prev:p.ventas??null,var:(v.ventas!=null&&p.ventas)?v.ventas/p.ventas-1:null,v0:v,n,prov:!!v.provisional}});
 }
+function mk(o){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function filt(R){
+  if(period.t==='m'){const k=mk(period.o);return R.filter(r=>r.k===k)}
   if(period.t==='year')return R.filter(r=>r.k.startsWith(period.y));
   if(period.t==='n'){const withData=R.filter(r=>r.v!=null||r.n);const last=withData.length?withData[withData.length-1].k:null;const i=R.findIndex(r=>r.k===last);return R.slice(Math.max(0,i-period.n+1),i+1)}
   return R;
@@ -278,6 +282,7 @@ function drawNom(R){
   const pd=P(n=>n.dev),pc=P(n=>n.com),pl=P(n=>n.liq);let m='';
   if(st==='panel')m+=areaOf(pd,f.y(0),'gn',css('--ink2'),'');
   m+=lineOf(pd,css('--ink2'),1.5,mode)+lineOf(pc,css('--s3'),2,mode)+lineOf(pl,css('--s2'),2.5,mode);
+  if(R.length<=2)[[pd,'--ink2'],[pc,'--s3'],[pl,'--s2']].forEach(([a,c])=>a.forEach(q=>{if(q)m+=`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${css(c)}" stroke="${css('--card')}" stroke-width="2"/>`}));
   if(st==='claro'){[[pd,'--ink2'],[pc,'--s3'],[pl,'--s2']].forEach(([a,c])=>{const q=[...a].reverse().find(Boolean);if(q)m+=`<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="${css(c)}" stroke="${css('--card')}" stroke-width="2"/>`})}
   f.s.innerHTML=f.g+m;
   hover(fig,f,R,r=>!r.n?null:`<b>${esc(lab(r.k))}<\/b> · ${r.n.n} recibo${r.n.n>1?'s':''}<br>Líquido: ${eur2(r.n.liq)}<br>Devengado: ${eur2(r.n.dev)}<br>A deducir: ${eur2(r.n.ded)}<br>Retención IRPF: ${eur2(r.n.irpf)}<br>Retención S. Social: ${eur2(r.n.ss)}<br>Comisión: ${eur2(r.n.com)}${r.n.sb!=null?'<br>Salario base: '+eur2(r.n.sb):''}`);
@@ -310,19 +315,19 @@ function table(R){
   mkTable('#tbl-n',['Mes','Devengado','Neto','A deducir','Ret. IRPF','Ret. S. Social','Comisión','Salario base','Líquido'],rv.filter(r=>r.n).map(r=>{const n=r.n;return `<tr><td>${esc(lab(r.k))}<\/td><td>${eur2(n.dev)}<\/td><td>${eur2(n.dev-n.irpf-n.ss)}<\/td><td>${eur2(n.ded)}<\/td><td>${eur2(n.irpf)}<\/td><td>${eur2(n.ss)}<\/td><td>${eur2(n.com)}<\/td><td>${n.sb!=null?eur2(n.sb):'–'}<\/td><td>${eur2(n.liq)}<\/td><\/tr>`}).join(''));
 }
 function kpis(R){
-  const withV=R.filter(r=>r.v!=null&&!r.prov);const tv=withV.reduce((s,r)=>s+r.v,0);const trp=withV.reduce((s,r)=>s+(r.rp||0),0);
+  const withV=R.filter(r=>r.v!=null&&(!r.prov||period.t==='m'));const tv=withV.reduce((s,r)=>s+r.v,0);const trp=withV.reduce((s,r)=>s+(r.rp||0),0);
   const N=R.filter(r=>r.n);const ded=N.reduce((s,r)=>s+(r.n.ded||0),0),liq=N.reduce((s,r)=>s+r.n.liq,0),com=N.reduce((s,r)=>s+r.n.com,0),dev=N.reduce((s,r)=>s+r.n.dev,0),irpf=N.reduce((s,r)=>s+r.n.irpf,0),ss=N.reduce((s,r)=>s+r.n.ss,0);
   const last=withV[withV.length-1];
   const mon=['DEV',
     ['Comisiones',eur(com),`${dev?nf(com/dev*100)+' % del devengado':''}`],
     ['Retención IRPF',eur(irpf),`${dev?nf(irpf/dev*100)+' % del devengado · ':''}media ${eur(N.length?irpf/N.length:null)}`],
     ['Retención Seg. Social',eur(ss),`${dev?nf(ss/dev*100)+' % del devengado · ':''}media ${eur(N.length?ss/N.length:null)}`]];
-  const per=[['Ventas en el periodo',nf(tv),`${nf(trp)} RP · ${withV.length} meses`],
+  const per=[['Ventas en el periodo',nf(tv),`${nf(trp)} RP · ${withV.length} mes${withV.length===1?'':'es'}`],
     'SPLIT',
     ['Comisión por venta',tv&&com?eur(com/tv):'–','comisiones ÷ ventas del periodo']];
   const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
   const split=`<div class="kpi ksplit"><div><span>VPP RP<\/span><b>${fte?nf(jrp/fte,1):'–'}<\/b><span>${fte?'RP ÷ FTE · desde 2026':'solo desde 2026'}<\/span><\/div><div><span>Media de RPs al mes<\/span><b>${C.length?nf(crp/C.length,1):'–'}<\/b><span>${C.length?C.length+' meses · hasta 2025':'solo hasta 2025'}<\/span><\/div><\/div>`;
-  const devT=`<div class="kpi ksplit kdev"><div><span>Total devengado<\/span><b>${eur(dev)}<\/b><span>${N.length} meses · media ${eur(N.length?dev/N.length:null)}<\/span><\/div><div><span>Devengado neto<\/span><b>${eur(dev-irpf-ss)}<\/b><span>${N.length} meses · media ${eur(N.length?(dev-irpf-ss)/N.length:null)}<\/span><\/div><\/div>`;
+  const devT=`<div class="kpi ksplit kdev"><div><span>Total devengado<\/span><b>${eur(dev)}<\/b><span>${N.length} mes${N.length===1?'':'es'} · media ${eur(N.length?dev/N.length:null)}<\/span><\/div><div><span>Devengado neto<\/span><b>${eur(dev-irpf-ss)}<\/b><span>${N.length} mes${N.length===1?'':'es'} · media ${eur(N.length?(dev-irpf-ss)/N.length:null)}<\/span><\/div><\/div>`;
   const t=k=>k.map(x=>x==='DEV'?devT:x==='SPLIT'?split:`<div class="kpi"><span>${x[0]}<\/span><b>${x[1]}<\/b><span>${x[2]}<\/span><\/div>`).join('');
   $('#kpis').innerHTML=page==='nominas'?`<div class="kg money">${t(mon)}<\/div>`:`<div class="kg perf"><p class="kh">KPIs de ventas<\/p>${t(per)}<\/div>`;
 }
@@ -332,12 +337,13 @@ function render(){
   const ys=[...new Set(all.map(r=>r.k.slice(0,4)))].sort().reverse();const sel=$('#p-year');const cur=sel.value;
   sel.innerHTML='<option value="">Año…<\/option>'+ys.map(y=>`<option value="${y}">${y}<\/option>`).join('');sel.value=period.t==='year'?period.y:cur&&period.t==='year'?cur:'';
   sel.classList.toggle('on',period.t==='year');
-  $('#p-all').setAttribute('aria-pressed',period.t==='all');$('#p-12').setAttribute('aria-pressed',period.t==='n'&&period.n===12);$('#p-6').setAttribute('aria-pressed',period.t==='n'&&period.n===6);$('#p-3').setAttribute('aria-pressed',period.t==='n'&&period.n===3);
+  $('#p-all').setAttribute('aria-pressed',period.t==='all');$('#p-12').setAttribute('aria-pressed',period.t==='n'&&period.n===12);$('#p-6').setAttribute('aria-pressed',period.t==='n'&&period.n===6);$('#p-3').setAttribute('aria-pressed',period.t==='n'&&period.n===3);$('#p-cur').setAttribute('aria-pressed',period.t==='m'&&period.o===0);$('#p-prev').setAttribute('aria-pressed',period.t==='m'&&period.o===1);
   document.querySelectorAll('[data-lag]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lag===lag));
   if(!all.length){$('#lede').textContent='Todavía no hay datos cargados.';return}
-  const V=R.filter(r=>r.v!=null&&!r.prov);const best=V.reduce((a,r)=>!a||r.v>a.v?r:a,null);
+  const V=R.filter(r=>r.v!=null&&!r.prov);const best=V.reduce((a,r)=>!a||r.v>a.v?r:a,null);const mlab=period.t==='m'?lab(mk(period.o)):'';
   const NN=R.filter(r=>r.n);const bn=NN.reduce((a,r)=>!a||r.n.dev>a.n.dev?r:a,null);
-  $('#lede').textContent=page==='nominas'?(bn?`${NN.length} meses con nómina. El mes con más devengado fue ${lab(bn.k)}, con ${eur(bn.n.dev)}.`:'Sin nóminas en este periodo.'):(best?`${R.length} meses mostrados. El mejor mes fue ${lab(best.k)}, con ${nf(best.v)} ventas.`:`${R.length} meses mostrados.`);
+  if(period.t==='m'){const r=R[0];$('#lede').textContent=page==='nominas'?(r&&r.n?`${mlab}: nómina cobrada, ${eur(r.n.dev)} de devengado.`:`${mlab}: todavía no hay nómina de este mes.`):(r&&r.v!=null?`${mlab}${r.prov?' (en curso, datos provisionales)':''}: ${nf(r.v)} ventas, ${nf(r.rp)} RP.`:`${mlab}: todavía no hay ventas de este mes.`)}
+  else $('#lede').textContent=page==='nominas'?(bn?`${NN.length} meses con nómina. El mes con más devengado fue ${lab(bn.k)}, con ${eur(bn.n.dev)}.`:'Sin nóminas en este periodo.'):(best?`${R.length} meses mostrados. El mejor mes fue ${lab(best.k)}, con ${nf(best.v)} ventas.`:`${R.length} meses mostrados.`);
   document.querySelectorAll('.page').forEach(el=>el.hidden=el.dataset.p!==page);document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.page===page));
   kpis(R);drawVentas(R);drawVar(R);drawNom(R);
   scatter('#f-rel-com','#rel-com',R,n=>n.com,'Comisión',css('--s3'));
@@ -348,6 +354,8 @@ $('#p-all').onclick=()=>{period={t:'all'};render()};
 $('#p-12').onclick=()=>{period={t:'n',n:12};render()};
 $('#p-6').onclick=()=>{period={t:'n',n:6};render()};
 $('#p-3').onclick=()=>{period={t:'n',n:3};render()};
+$('#p-cur').onclick=()=>{period={t:'m',o:0};render()};
+$('#p-prev').onclick=()=>{period={t:'m',o:1};render()};
 document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.onclick=()=>{page=b.dataset.page;try{localStorage.setItem('vn-page',page)}catch(e){}render();window.scrollTo({top:0})});
 $('#p-year').onchange=e=>{period=e.target.value?{t:'year',y:e.target.value}:{t:'all'};render()};
 document.querySelectorAll('[data-lag]').forEach(b=>b.onclick=()=>{lag=+b.dataset.lag;render()});
