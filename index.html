@@ -304,7 +304,7 @@ function kpis(R){
     ['Comisión por venta',tv&&com?eur(com/tv):'–','comisiones ÷ ventas del periodo']];
   const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
   const split=`<div class="kpi ksplit"><div><span>VPP RP<\/span><b>${fte?nf(jrp/fte,1):'–'}<\/b><span>${fte?'RP ÷ FTE · desde 2026':'solo desde 2026'}<\/span><\/div><div><span>Media de RPs al mes<\/span><b>${C.length?nf(crp/C.length,1):'–'}<\/b><span>${C.length?C.length+' meses · hasta 2025':'solo hasta 2025'}<\/span><\/div><\/div>`;
-  const devT=`<div class="kpi ksplit kdev"><div><span>Total devengado<\/span><b>${eur(dev)}<\/b><span>${N.length} meses · media ${eur(N.length?dev/N.length:null)}<\/span><\/div><div><span>Devengado neto<\/span><b>${eur(dev-ded)}<\/b><span>${dev?nf((dev-ded)/dev*100)+' % del devengado':'devengado − retenciones y deducciones'}<\/span><\/div><\/div>`;
+  const devT=`<div class="kpi ksplit kdev"><div><span>Total devengado<\/span><b>${eur(dev)}<\/b><span>${N.length} meses · media ${eur(N.length?dev/N.length:null)}<\/span><\/div><div><span>Devengado neto<\/span><b>${eur(dev-irpf-ss)}<\/b><span>${N.length} meses · media ${eur(N.length?(dev-irpf-ss)/N.length:null)}<\/span><\/div><\/div>`;
   const t=k=>k.map(x=>x==='DEV'?devT:x==='SPLIT'?split:`<div class="kpi"><span>${x[0]}<\/span><b>${x[1]}<\/b><span>${x[2]}<\/span><\/div>`).join('');
   $('#kpis').innerHTML=`<div class="kg money">${t(mon)}<\/div><div class="kg perf"><p class="kh">KPIs de ventas<\/p>${t(per)}<\/div>`;
 }
