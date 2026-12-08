@@ -313,7 +313,7 @@ function mkTable(id,h,rowsHtml){const el=$(id);el.innerHTML=`<thead><tr>${h.map(
   el.querySelectorAll('tbody tr').forEach(tr=>[...tr.cells].forEach((c,k)=>{if(h[k])c.dataset.l=h[k]}))}
 function table(R){
   const rv=[...R].reverse();
-  mkTable('#tbl-v',['Mes','Ventas','Ventas RP','Var.','% Bu / Conv.','VPP / Prod.','VPP RP','FTE'],rv.filter(r=>r.v!=null).map(r=>{const v=r.v0;return `<tr><td>${esc(lab(r.k))}${r.prov?' *':''}<\/td><td>${nf(r.v)}<\/td><td>${nf(r.rp)}<\/td><td>${r.prov?'–':pct(r.var)}<\/td><td>${v.pct_bu!=null?nf(v.pct_bu)+' %':v.conversion!=null?nf(v.conversion)+' %':'–'}<\/td><td>${v.vpp!=null?nf(v.vpp,1):v.productividad!=null?nf(v.productividad)+' %':'–'}<\/td><td>${v.vpp_rp!=null?nf(v.vpp_rp,1):'–'}<\/td><td>${v.fte!=null?nf(v.fte,2):'–'}<\/td><\/tr>`}).join(''));
+  mkTable('#tbl-v',['Mes','Ventas','Ventas RP','Var.','% Budget','Conversión','Productividad','VPP','VPP RP','FTE'],rv.filter(r=>r.v!=null).map(r=>{const v=r.v0;return `<tr><td>${esc(lab(r.k))}${r.prov?' *':''}<\/td><td>${nf(r.v)}<\/td><td>${nf(r.rp)}<\/td><td>${r.prov?'–':pct(r.var)}<\/td><td>${v.pct_bu!=null?nf(v.pct_bu)+' %':'–'}<\/td><td>${v.conversion!=null?nf(v.conversion)+' %':'–'}<\/td><td>${v.productividad!=null?nf(v.productividad)+' %':'–'}<\/td><td>${v.vpp!=null?nf(v.vpp,1):'–'}<\/td><td>${v.vpp_rp!=null?nf(v.vpp_rp,1):'–'}<\/td><td>${v.fte!=null?nf(v.fte,2):'–'}<\/td><\/tr>`}).join(''));
   mkTable('#tbl-n',['Mes','Devengado','Neto','A deducir','Ret. IRPF','Ret. S. Social','Comisión','Salario base','Líquido'],rv.filter(r=>r.n).map(r=>{const n=r.n;return `<tr><td>${esc(lab(r.k))}<\/td><td>${eur2(n.dev)}<\/td><td>${eur2(n.dev-n.irpf-n.ss)}<\/td><td>${eur2(n.ded)}<\/td><td>${eur2(n.irpf)}<\/td><td>${eur2(n.ss)}<\/td><td>${eur2(n.com)}<\/td><td>${n.sb!=null?eur2(n.sb):'–'}<\/td><td>${eur2(n.liq)}<\/td><\/tr>`}).join(''));
 }
 function kpis(R){
@@ -324,12 +324,12 @@ function kpis(R){
     ['Comisiones',eur(com),`${N.length} mes${N.length===1?'':'es'} · media ${eur(N.length?com/N.length:null)}`],
     ['Retención IRPF',eur(irpf),`${dev?nf(irpf/dev*100)+' % del devengado · ':''}media ${eur(N.length?irpf/N.length:null)}`],
     ['Retención Seg. Social',eur(ss),`${dev?nf(ss/dev*100)+' % del devengado · ':''}media ${eur(N.length?ss/N.length:null)}`]];
-  const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const JB=J.filter(r=>r.v0.budget),bud=JB.reduce((s,r)=>s+r.v0.budget,0),jv=JB.reduce((s,r)=>s+r.v,0);const CC=C.filter(r=>r.v0.conversion!=null),CP=C.filter(r=>r.v0.productividad!=null);const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
+  const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const JB=J.filter(r=>r.v0.budget),bud=JB.reduce((s,r)=>s+r.v0.budget,0),jv=JB.reduce((s,r)=>s+r.v,0);const CC=withV.filter(r=>r.v0.conversion!=null),CP=withV.filter(r=>r.v0.productividad!=null);const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
   const per=[['Ventas en el periodo',nf(tv),`${nf(trp)} RP · ${withV.length} mes${withV.length===1?'':'es'}`],
     ['% Budget',bud?nf(jv/bud*100)+' %':'–',bud?`${nf(jv)} / ${nf(bud)} · desde 2026`:'solo desde 2026'],
-    ['Conversión',CC.length?nf(CC.reduce((s,r)=>s+r.v0.conversion,0)/CC.length)+' %':'–',CC.length?`media de ${CC.length} mes${CC.length===1?'':'es'} · hasta 2025`:'solo hasta 2025'],
+    ['Conversión',CC.length?nf(CC.reduce((s,r)=>s+r.v0.conversion,0)/CC.length)+' %':'–',CC.length?`media de ${CC.length} mes${CC.length===1?'':'es'}`:'sin datos'],
     'SPLIT',
-    ['Productividad',CP.length?nf(CP.reduce((s,r)=>s+r.v0.productividad,0)/CP.length)+' %':'–',CP.length?`media de ${CP.length} mes${CP.length===1?'':'es'} · hasta 2025`:'solo hasta 2025']];
+    ['Productividad',CP.length?nf(CP.reduce((s,r)=>s+r.v0.productividad,0)/CP.length)+' %':'–',CP.length?`media de ${CP.length} mes${CP.length===1?'':'es'}`:'sin datos']];
   const split=`<div class="kpi ksplit"><div><span>VPP RP<\/span><b>${fte?nf(jrp/fte,1):'–'}<\/b><span>${fte?'RP ÷ FTE · desde 2026':'solo desde 2026'}<\/span><\/div><div><span>Media de RPs al mes<\/span><b>${C.length?nf(crp/C.length,1):'–'}<\/b><span>${C.length?C.length+' meses · hasta 2025':'solo hasta 2025'}<\/span><\/div><\/div>`;
   const devT=`<div class="kpi ksplit kdev"><div><span>Total devengado<\/span><b>${eur(dev)}<\/b><span>${N.length} mes${N.length===1?'':'es'} · media ${eur(N.length?dev/N.length:null)}<\/span><\/div><div><span>Devengado neto<\/span><b>${eur(dev-irpf-ss)}<\/b><span>${N.length} mes${N.length===1?'':'es'} · media ${eur(N.length?(dev-irpf-ss)/N.length:null)}<\/span><\/div><\/div>`;
   const t=k=>k.map(x=>x==='DEV'?devT:x==='SPLIT'?split:`<div class="kpi"><span>${x[0]}<\/span><b>${x[1]}<\/b><span>${x[2]}<\/span><\/div>`).join('');
