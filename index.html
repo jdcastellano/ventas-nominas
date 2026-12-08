@@ -60,8 +60,9 @@ h2{font-weight:800;font-size:21px;line-height:1.2;margin:0 0 4px}
 .tabs button:focus-visible{outline:3px solid var(--s1);outline-offset:-3px}
 .kpis{margin:14px 0 0;background:var(--rule);border:2px solid var(--rule);border-radius:10px;overflow:hidden}
 .kg{display:grid;gap:2px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.kg.perf{grid-template-columns:repeat(3,minmax(0,1fr));border-top:6px solid var(--vt);background:color-mix(in srgb,var(--vt) 30%,var(--card))}
+.kg.perf{grid-template-columns:repeat(6,minmax(0,1fr));border-top:6px solid var(--vt);background:color-mix(in srgb,var(--vt) 30%,var(--card))}
 .kh{grid-column:1/-1;margin:0;padding:8px 16px 6px;background:var(--vt);color:#fff!important;font:800 12px var(--fontb);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.kg.perf .ksplit{grid-column:span 2}
 .kg.perf .kpi{background:color-mix(in srgb,var(--vt) 11%,var(--card))}.kg.perf .ksplit>div+div{border-left-color:color-mix(in srgb,var(--vt) 30%,var(--card))}
 .ksplit{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ksplit>div+div{border-left:1px solid var(--rule);padding-left:12px}.ksplit b{font-size:clamp(22px,2.6vw,28px)}.kdev{grid-template-columns:3fr 2fr}.kdev>div:first-child b{font-size:clamp(24px,3vw,32px)}.kdev>div+div b{font-size:clamp(17px,2vw,21px)}
 .kpi{background:var(--card);padding:14px 16px}
@@ -92,7 +93,8 @@ th{font-weight:600;color:var(--ink2);font-size:13px;position:sticky;top:0;backgr
  h2{font-size:19px}
  .ctrl button,.ctrl select{padding:0 13px;font-size:14px}
  .kpi{padding:12px}
- .kg.perf{grid-template-columns:minmax(0,1fr)}
+ .kg.perf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .kg.perf .kh+.kpi,.kg.perf .ksplit,.kg.perf .ksplit+.kpi{grid-column:1/-1}
  .kdev,.kdev+.kpi{grid-column:1/-1}
  .kh{padding:8px 12px 6px}
  .kpi b{font-size:clamp(20px,6.4vw,26px)}
@@ -132,13 +134,13 @@ body.locked header,body.locked main{display:none}
   <h1 id="title"><img class="appico" src="data:image/png;base64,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" alt="" width="48" height="48">Ventas y nóminas, mes a mes</h1>
   <p class="sub" id="lede">Cargando datos…</p>
   <div class="ctrl" role="group" aria-label="Periodo">
-    <button id="p-all" aria-pressed="true">Todo</button>
-    <select id="p-year" aria-label="Año concreto"><option value="">Año…</option></select>
-    <button id="p-12" aria-pressed="false">Últimos 12 meses</button>
-    <button id="p-6" aria-pressed="false">Últimos 6 meses</button>
-    <button id="p-3" aria-pressed="false">Últimos 3 meses</button>
-    <button id="p-prev" aria-pressed="false">Mes anterior</button>
     <button id="p-cur" aria-pressed="false">Mes en curso</button>
+    <button id="p-prev" aria-pressed="false">Mes anterior</button>
+    <button id="p-3" aria-pressed="false">Últimos 3 meses</button>
+    <button id="p-6" aria-pressed="false">Últimos 6 meses</button>
+    <button id="p-12" aria-pressed="false">Últimos 12 meses</button>
+    <select id="p-year" aria-label="Año concreto"><option value="">Año…</option></select>
+    <button id="p-all" aria-pressed="true">Todo</button>
   </div>
   <div class="upd"><button id="upd-btn" type="button">Actualizar datos</button><span id="upd-st" aria-live="polite">Se actualiza sola el día 5 de cada mes.</span></div>
   <div class="tabs" role="tablist" aria-label="Página">
@@ -322,10 +324,12 @@ function kpis(R){
     ['Comisiones',eur(com),`${dev?nf(com/dev*100)+' % del devengado':''}`],
     ['Retención IRPF',eur(irpf),`${dev?nf(irpf/dev*100)+' % del devengado · ':''}media ${eur(N.length?irpf/N.length:null)}`],
     ['Retención Seg. Social',eur(ss),`${dev?nf(ss/dev*100)+' % del devengado · ':''}media ${eur(N.length?ss/N.length:null)}`]];
+  const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const JB=J.filter(r=>r.v0.budget),bud=JB.reduce((s,r)=>s+r.v0.budget,0),jv=JB.reduce((s,r)=>s+r.v,0);const CC=C.filter(r=>r.v0.conversion!=null),CP=C.filter(r=>r.v0.productividad!=null);const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
   const per=[['Ventas en el periodo',nf(tv),`${nf(trp)} RP · ${withV.length} mes${withV.length===1?'':'es'}`],
+    ['% Budget',bud?nf(jv/bud*100)+' %':'–',bud?`${nf(jv)} / ${nf(bud)} · desde 2026`:'solo desde 2026'],
+    ['Conversión',CC.length?nf(CC.reduce((s,r)=>s+r.v0.conversion,0)/CC.length)+' %':'–',CC.length?`media de ${CC.length} mes${CC.length===1?'':'es'} · hasta 2025`:'solo hasta 2025'],
     'SPLIT',
-    ['Comisión por venta',tv&&com?eur(com/tv):'–','comisiones ÷ ventas del periodo']];
-  const J=withV.filter(r=>r.k>='2026'),C=withV.filter(r=>r.k<'2026');const fte=J.reduce((s,r)=>s+(r.v0.fte||0),0),jrp=J.reduce((s,r)=>s+(r.rp||0),0),crp=C.reduce((s,r)=>s+(r.rp||0),0);
+    ['Productividad',CP.length?nf(CP.reduce((s,r)=>s+r.v0.productividad,0)/CP.length)+' %':'–',CP.length?`media de ${CP.length} mes${CP.length===1?'':'es'} · hasta 2025`:'solo hasta 2025']];
   const split=`<div class="kpi ksplit"><div><span>VPP RP<\/span><b>${fte?nf(jrp/fte,1):'–'}<\/b><span>${fte?'RP ÷ FTE · desde 2026':'solo desde 2026'}<\/span><\/div><div><span>Media de RPs al mes<\/span><b>${C.length?nf(crp/C.length,1):'–'}<\/b><span>${C.length?C.length+' meses · hasta 2025':'solo hasta 2025'}<\/span><\/div><\/div>`;
   const devT=`<div class="kpi ksplit kdev"><div><span>Total devengado<\/span><b>${eur(dev)}<\/b><span>${N.length} mes${N.length===1?'':'es'} · media ${eur(N.length?dev/N.length:null)}<\/span><\/div><div><span>Devengado neto<\/span><b>${eur(dev-irpf-ss)}<\/b><span>${N.length} mes${N.length===1?'':'es'} · media ${eur(N.length?(dev-irpf-ss)/N.length:null)}<\/span><\/div><\/div>`;
   const t=k=>k.map(x=>x==='DEV'?devT:x==='SPLIT'?split:`<div class="kpi"><span>${x[0]}<\/span><b>${x[1]}<\/b><span>${x[2]}<\/span><\/div>`).join('');
