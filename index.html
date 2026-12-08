@@ -54,7 +54,11 @@ h2{font-weight:800;font-size:21px;line-height:1.2;margin:0 0 4px}
 .upd button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .upd [data-st=sin_novedades]{color:var(--ink)}.upd [data-st=nuevo]{color:var(--pos);font-weight:600}.upd [data-st=error]{color:var(--neg);font-weight:600}
 .appico{width:1.05em;height:1.05em;border-radius:22%;vertical-align:-.14em;margin-right:.32em;box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.kpis{margin:18px 0 0;background:var(--rule);border:2px solid var(--rule);border-radius:10px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:16px 0 0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;max-width:520px}
+.tabs button{font:800 16px var(--fontb);min-height:46px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button:focus-visible{outline:3px solid var(--s1);outline-offset:-3px}
+.kpis{margin:14px 0 0;background:var(--rule);border:2px solid var(--rule);border-radius:10px;overflow:hidden}
 .kg{display:grid;gap:2px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .kg.perf{grid-template-columns:repeat(3,minmax(0,1fr));border-top:6px solid var(--vt);background:color-mix(in srgb,var(--vt) 30%,var(--card))}
 .kh{grid-column:1/-1;margin:0;padding:8px 16px 6px;background:var(--vt);color:#fff!important;font:800 12px var(--fontb);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
@@ -135,9 +139,14 @@ body.locked header,body.locked main{display:none}
     <button id="p-3" aria-pressed="false">Últimos 3 meses</button>
   </div>
   <div class="upd"><button id="upd-btn" type="button">Actualizar datos</button><span id="upd-st" aria-live="polite">Se actualiza sola el día 5 de cada mes.</span></div>
+  <div class="tabs" role="tablist" aria-label="Página">
+    <button role="tab" id="t-ventas" data-page="ventas" aria-selected="true">Ventas</button>
+    <button role="tab" id="t-nominas" data-page="nominas" aria-selected="false">Nóminas</button>
+  </div>
   <div class="kpis" id="kpis"></div>
 </header>
 <main class="band" style="padding-top:0">
+ <div class="page" data-p="ventas">
   <section class="card">
     <h2>Ventas por mes</h2>
     <div class="legend"><span style="--c:var(--vt)">Ventas totales</span><span style="--c:var(--vrp)">Ventas RP</span></div>
@@ -148,6 +157,13 @@ body.locked header,body.locked main{display:none}
     <p class="note">Porcentaje de cambio de las ventas totales frente al mes previo.</p>
     <div class="fig sm" id="f-var"></div>
   </section>
+  <section class="card">
+    <h2>Detalle mensual de ventas</h2>
+    <div class="scroll"><table class="stack" id="tbl-v"></table></div>
+    <p class="note">Desde 2026: informe Power BI «Así Vamos (JV)» (Jefe Coach). Antes de 2026: informe «Así Van (ES)» (comercial). El mes en curso es provisional (*).</p>
+  </section>
+ </div>
+ <div class="page" data-p="nominas" hidden>
   <section class="card">
     <h2>Nómina por mes</h2>
     <p class="note">Suma de los recibos pagados en cada mes (nómina normal más pagas extra, ajustes y atrasos).</p>
@@ -168,10 +184,11 @@ body.locked header,body.locked main{display:none}
     </div>
   </section>
   <section class="card">
-    <h2>Detalle mensual</h2>
-    <div class="scroll"><table class="stack" id="tbl"></table></div>
-    <p class="note">Ventas desde 2026: informe Power BI «Así Vamos (JV)» (Jefe Coach). Antes de 2026: informe «Así Van (ES)» (comercial). Nóminas: portal del empleado Cegid, desde febrero de 2022. El mes en curso es provisional.</p>
+    <h2>Detalle mensual de nóminas</h2>
+    <div class="scroll"><table class="stack" id="tbl-n"></table></div>
+    <p class="note">Portal del empleado Cegid, desde febrero de 2022.</p>
   </section>
+ </div>
 </main>
 <script type="text/plain" id="appjs">
 {
@@ -285,11 +302,12 @@ function scatter(id,noteId,R,get,what,color){
   s.onpointerdown=s.onpointermove=e=>{const b=fig.getBoundingClientRect();const mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=400;P.forEach(p=>{const d=(X(p.x)-mx)**2+(Y(p.y)-my)**2;if(d<bd){bd=d;best=p}});if(!best)return hideTip(fig);showTip(fig,`<b>Ventas ${esc(lab(best.k))}<\/b>: ${nf(best.x)}<br>${esc(what)} ${esc(lab(best.t))}: ${eur2(best.y)}`,X(best.x),Y(best.y))};
   s.onpointerleave=()=>hideTip(fig);
 }
+function mkTable(id,h,rowsHtml){const el=$(id);el.innerHTML=`<thead><tr>${h.map(x=>`<th>${x}<\/th>`).join('')}<\/tr><\/thead><tbody>${rowsHtml||`<tr><td colspan="${h.length}" class="empty">Sin datos en este periodo<\/td><\/tr>`}<\/tbody>`;
+  el.querySelectorAll('tbody tr').forEach(tr=>[...tr.cells].forEach((c,k)=>{if(h[k])c.dataset.l=h[k]}))}
 function table(R){
-  const h=['Mes','Ventas','Ventas RP','Var.','% Bu / Conv.','VPP / Prod.','Devengado','A deducir','Ret. IRPF','Ret. S. Social','Comisión','Salario base','Líquido'];
-  const body=[...R].reverse().filter(r=>r.v!=null||r.n).map(r=>{const v=r.v0,n=r.n;return `<tr><td>${esc(lab(r.k))}${r.prov?' *':''}<\/td><td>${nf(r.v)}<\/td><td>${nf(r.rp)}<\/td><td>${r.prov?'–':pct(r.var)}<\/td><td>${v.pct_bu!=null?nf(v.pct_bu)+' %':v.conversion!=null?nf(v.conversion)+' %':'–'}<\/td><td>${v.vpp!=null?nf(v.vpp,1):v.productividad!=null?nf(v.productividad)+' %':'–'}<\/td><td>${n?eur2(n.dev):'–'}<\/td><td>${n?eur2(n.ded):'–'}<\/td><td>${n?eur2(n.irpf):'–'}<\/td><td>${n?eur2(n.ss):'–'}<\/td><td>${n?eur2(n.com):'–'}<\/td><td>${n&&n.sb!=null?eur2(n.sb):'–'}<\/td><td>${n?eur2(n.liq):'–'}<\/td><\/tr>`}).join('');
-  $('#tbl').innerHTML=`<thead><tr>${h.map(x=>`<th>${x}<\/th>`).join('')}<\/tr><\/thead><tbody>${body||'<tr><td colspan="13" class="empty">Sin datos en este periodo<\/td><\/tr>'}<\/tbody>`;
-  $('#tbl').querySelectorAll('tbody tr').forEach(tr=>[...tr.cells].forEach((c,k)=>{if(h[k])c.dataset.l=h[k]}));
+  const rv=[...R].reverse();
+  mkTable('#tbl-v',['Mes','Ventas','Ventas RP','Var.','% Bu / Conv.','VPP / Prod.','VPP RP','FTE'],rv.filter(r=>r.v!=null).map(r=>{const v=r.v0;return `<tr><td>${esc(lab(r.k))}${r.prov?' *':''}<\/td><td>${nf(r.v)}<\/td><td>${nf(r.rp)}<\/td><td>${r.prov?'–':pct(r.var)}<\/td><td>${v.pct_bu!=null?nf(v.pct_bu)+' %':v.conversion!=null?nf(v.conversion)+' %':'–'}<\/td><td>${v.vpp!=null?nf(v.vpp,1):v.productividad!=null?nf(v.productividad)+' %':'–'}<\/td><td>${v.vpp_rp!=null?nf(v.vpp_rp,1):'–'}<\/td><td>${v.fte!=null?nf(v.fte,2):'–'}<\/td><\/tr>`}).join(''));
+  mkTable('#tbl-n',['Mes','Devengado','Neto','A deducir','Ret. IRPF','Ret. S. Social','Comisión','Salario base','Líquido'],rv.filter(r=>r.n).map(r=>{const n=r.n;return `<tr><td>${esc(lab(r.k))}<\/td><td>${eur2(n.dev)}<\/td><td>${eur2(n.dev-n.irpf-n.ss)}<\/td><td>${eur2(n.ded)}<\/td><td>${eur2(n.irpf)}<\/td><td>${eur2(n.ss)}<\/td><td>${eur2(n.com)}<\/td><td>${n.sb!=null?eur2(n.sb):'–'}<\/td><td>${eur2(n.liq)}<\/td><\/tr>`}).join(''));
 }
 function kpis(R){
   const withV=R.filter(r=>r.v!=null&&!r.prov);const tv=withV.reduce((s,r)=>s+r.v,0);const trp=withV.reduce((s,r)=>s+(r.rp||0),0);
@@ -306,8 +324,9 @@ function kpis(R){
   const split=`<div class="kpi ksplit"><div><span>VPP RP<\/span><b>${fte?nf(jrp/fte,1):'–'}<\/b><span>${fte?'RP ÷ FTE · desde 2026':'solo desde 2026'}<\/span><\/div><div><span>Media de RPs al mes<\/span><b>${C.length?nf(crp/C.length,1):'–'}<\/b><span>${C.length?C.length+' meses · hasta 2025':'solo hasta 2025'}<\/span><\/div><\/div>`;
   const devT=`<div class="kpi ksplit kdev"><div><span>Total devengado<\/span><b>${eur(dev)}<\/b><span>${N.length} meses · media ${eur(N.length?dev/N.length:null)}<\/span><\/div><div><span>Devengado neto<\/span><b>${eur(dev-irpf-ss)}<\/b><span>${N.length} meses · media ${eur(N.length?(dev-irpf-ss)/N.length:null)}<\/span><\/div><\/div>`;
   const t=k=>k.map(x=>x==='DEV'?devT:x==='SPLIT'?split:`<div class="kpi"><span>${x[0]}<\/span><b>${x[1]}<\/b><span>${x[2]}<\/span><\/div>`).join('');
-  $('#kpis').innerHTML=`<div class="kg money">${t(mon)}<\/div><div class="kg perf"><p class="kh">KPIs de ventas<\/p>${t(per)}<\/div>`;
+  $('#kpis').innerHTML=page==='nominas'?`<div class="kg money">${t(mon)}<\/div>`:`<div class="kg perf"><p class="kh">KPIs de ventas<\/p>${t(per)}<\/div>`;
 }
+let page=(location.hash==='#nominas'||(()=>{try{return localStorage.getItem('vn-page')}catch(e){}})()==='nominas')?'nominas':'ventas';
 function render(){
   const all=rows();const R=filt(all);
   const ys=[...new Set(all.map(r=>r.k.slice(0,4)))].sort().reverse();const sel=$('#p-year');const cur=sel.value;
@@ -317,7 +336,9 @@ function render(){
   document.querySelectorAll('[data-lag]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lag===lag));
   if(!all.length){$('#lede').textContent='Todavía no hay datos cargados.';return}
   const V=R.filter(r=>r.v!=null&&!r.prov);const best=V.reduce((a,r)=>!a||r.v>a.v?r:a,null);
-  $('#lede').textContent=best?`${R.length} meses mostrados. El mejor mes fue ${lab(best.k)}, con ${nf(best.v)} ventas.`:`${R.length} meses mostrados.`;
+  const NN=R.filter(r=>r.n);const bn=NN.reduce((a,r)=>!a||r.n.dev>a.n.dev?r:a,null);
+  $('#lede').textContent=page==='nominas'?(bn?`${NN.length} meses con nómina. El mes con más devengado fue ${lab(bn.k)}, con ${eur(bn.n.dev)}.`:'Sin nóminas en este periodo.'):(best?`${R.length} meses mostrados. El mejor mes fue ${lab(best.k)}, con ${nf(best.v)} ventas.`:`${R.length} meses mostrados.`);
+  document.querySelectorAll('.page').forEach(el=>el.hidden=el.dataset.p!==page);document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.page===page));
   kpis(R);drawVentas(R);drawVar(R);drawNom(R);
   scatter('#f-rel-com','#rel-com',R,n=>n.com,'Comisión',css('--s3'));
   scatter('#f-rel-liq','#rel-liq',R,n=>n.liq,'Líquido',css('--s2'));
@@ -327,6 +348,7 @@ $('#p-all').onclick=()=>{period={t:'all'};render()};
 $('#p-12').onclick=()=>{period={t:'n',n:12};render()};
 $('#p-6').onclick=()=>{period={t:'n',n:6};render()};
 $('#p-3').onclick=()=>{period={t:'n',n:3};render()};
+document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.onclick=()=>{page=b.dataset.page;try{localStorage.setItem('vn-page',page)}catch(e){}render();window.scrollTo({top:0})});
 $('#p-year').onchange=e=>{period=e.target.value?{t:'year',y:e.target.value}:{t:'all'};render()};
 document.querySelectorAll('[data-lag]').forEach(b=>b.onclick=()=>{lag=+b.dataset.lag;render()});
 const ro=new ResizeObserver(()=>{if(ventas.length||nominas.length)render()});ro.observe($('#f-ventas'));
